@@ -1,6 +1,29 @@
-# Закатная башня
+# Makasarsky AI Studio
 
-В `scene.blend` собраны процедурные материалы, 569 объектов и камера Orbit. Кадры 1–120 при 24 кадрах/с дают 5 секунд. Камера проходит дугу 52° с радиусом 26 единиц и снижается с 8,6 до 5. Вода и флаг статичны. Для тестового рендера выбраны Cycles CPU, 5 сэмплов и шумоподавление. На бликах возможен шум.
+Загружайте материалы в ветку `main` через **Add file → Upload files** в подходящей папке. Для серии можно добавить подпапку с названием проекта.
+
+| Папка | Материалы |
+| --- | --- |
+| [references](assets/references) | Референсы стиля, композиции и освещения |
+| [characters](assets/characters) | Персонажи и ракурсы |
+| [textures](assets/textures) | Текстуры и карты материалов |
+| [backgrounds](assets/backgrounds) | Фоны и панорамы |
+| [logos](assets/logos) | Логотипы и фирменная графика |
+| [audio](assets/audio) | Музыка и звуки |
+
+В новой задаче укажите нужные файлы или подпапку. [AGENTS.md](AGENTS.md) задаёт порядок подбора материалов. Сама загрузка файлов не запускает рендер.
+
+[Сцены](scenes) · [Скрипты](scripts) · [Готовые ролики](renders)
+
+## Закатная башня
+
+[Скачать MP4](renders/tower/tower.mp4) · [Три превью](renders/tower)
+
+![Закатная башня](renders/tower/preview-060.png)
+
+Корневые ссылки generate.py и render.sh сохранены для совместимости с запуском в облачной среде.
+
+В [scene.blend](scenes/tower/scene.blend) собраны процедурные материалы, 569 объектов и камера Orbit. Кадры 1–120 при 24 кадрах/с дают 5 секунд. Камера проходит дугу 52° с радиусом 26 единиц и снижается с 8,6 до 5. Вода и флаг статичны. Для тестового рендера выбраны Cycles CPU, 5 сэмплов и шумоподавление. На бликах возможен шум.
 
 ## Установка в Codex Cloud
 
@@ -26,16 +49,16 @@ export PATH=/workspace/bin:$PATH BAKU_RUNTIME_DIR=/tmp/baku
 project="$PWD"
 mkdir -p "$project/build"
 cd "$(mktemp -d "$project/build/take.XXXXXX")"
-blender -b -t 4 --python-exit-code 1 -P "$project/generate.py"
-blender -b scene.blend -t 4 --python-exit-code 1 -P "$project/verify.py"
-bash "$project/render.sh"
+blender -b -t 4 --python-exit-code 1 -P "$project/scripts/generate.py"
+blender -b scene.blend -t 4 --python-exit-code 1 -P "$project/scripts/verify.py"
+bash "$project/scripts/render.sh"
 cp frames/frame_0001.png preview-001.png
 cp frames/frame_0060.png preview-060.png
 cp frames/frame_0120.png preview-120.png
 ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=codec_name,width,height,r_frame_rate,duration,nb_read_frames tower.mp4
 ```
 
-Для рендера существующего исходника скопируйте scene.blend в пустой каталог вместо запуска generate.py. Проверка verify.py проходит по всем 120 положениям камеры. Скрипт render.sh открывает файл в отдельном сеансе Baku, проверяет сцену, рендерит последовательность PNG и кодирует MP4. Сеанс закрывается при выходе. Ожидаются 640×360, 24/1, 5 секунд, 120 кадров.
+Для рендера существующего исходника скопируйте `scenes/tower/scene.blend` в пустой каталог вместо запуска generate.py. Проверка verify.py проходит по всем 120 положениям камеры. Скрипт render.sh открывает файл в отдельном сеансе Baku, проверяет сцену, рендерит последовательность PNG и кодирует MP4. Сеанс закрывается при выходе. Ожидаются 640×360, 24/1, 5 секунд, 120 кадров.
 
 Если Baku недоступен, после генерации в новом каталоге можно использовать стандартный Blender в фоновом режиме. Системный Blender 4.3.2 собран без OpenImageDenoise. Следующая команда отключает шумоподавление только для текущего запуска и повышает число сэмплов до 16. Проверены рендер кадра 60 и кодирование одного кадра.
 
