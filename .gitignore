@@ -1,0 +1,6 @@
+/frames/
+/build/
+/tower.zip
+*.blend[0-9]*
+__pycache__/
+/.agents/skills/baku/
